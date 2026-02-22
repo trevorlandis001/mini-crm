@@ -1,0 +1,27 @@
+.table-responsive
+  %table.table.table-hover.align-middle.mb-0
+    %thead.table-dark
+      %tr
+        %th Quarter
+        %th.text-end Direct Sales
+        %th.text-end Indirect Sales
+        %th.text-end Total Sales
+        %th.text-end Commission
+    %tbody
+      - rows.each do |row|
+        %tr
+          %td
+            %span.badge.bg-primary.fs-6= quarter_label(row.quarter)
+          %td.text-end= number_to_currency(row.direct_sales)
+          %td.text-end= number_to_currency(row.indirect_sales)
+          %td.text-end.fw-semibold= number_to_currency(row.direct_sales + row.indirect_sales)
+          %td.text-end
+            %span.fw-bold.text-success= number_to_currency(row.commission)
+    %tfoot.table-light
+      %tr.fw-bold
+        %td Total
+        %td.text-end= number_to_currency(totals.direct_sales)
+        %td.text-end= number_to_currency(totals.indirect_sales)
+        %td.text-end= number_to_currency(totals.direct_sales + totals.indirect_sales)
+        %td.text-end
+          %span.text-success= number_to_currency(totals.commission)

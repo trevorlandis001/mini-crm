@@ -1,0 +1,33 @@
+- content_for :title, "Commission Report #{@year}"
+
+.d-flex.justify-content-between.align-items-center.mb-4.flex-wrap.gap-2
+  %h1.h3.mb-0
+    Commission Report
+    %span.text-muted= @year
+
+  = form_with url: report_path, method: :get, class: "d-flex align-items-center gap-2" do |f|
+    = f.select :year, @years.map { |y| [y, y] }, { selected: @year }, { class: "form-select form-select-sm", style: "width: auto", onchange: "this.form.submit()" }
+
+.row.g-3.mb-4
+  .col-sm-6.col-lg-3
+    = render StatCardComponent.new(label: "Direct Sales", value: number_to_currency(@totals.direct_sales), color: "primary")
+  .col-sm-6.col-lg-3
+    = render StatCardComponent.new(label: "Indirect Sales", value: number_to_currency(@totals.indirect_sales), color: "info")
+  .col-sm-6.col-lg-3
+    = render StatCardComponent.new(label: "Total Sales", value: number_to_currency(@totals.direct_sales + @totals.indirect_sales), color: "secondary")
+  .col-sm-6.col-lg-3
+    = render StatCardComponent.new(label: "Total Commission", value: number_to_currency(@totals.commission), color: "success")
+
+.alert.alert-light.border.mb-4
+  %small.text-muted
+    %strong Direct:
+    5% of sales you created ·
+    %strong Indirect:
+    2% of sales by others on your contacts
+
+.card.shadow-sm
+  .card-header.fw-semibold
+    Quarterly Breakdown —
+    = @year
+  .card-body.p-0
+    = render CommissionTableComponent.new(rows: @rows, totals: @totals)
