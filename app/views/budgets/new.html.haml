@@ -1,0 +1,17 @@
+- content_for :title, "Set Budget"
+
+.row.justify-content-center
+  .col-lg-6
+    .d-flex.align-items-center.mb-4
+      = link_to (@contact || contacts_path), class: "btn btn-sm btn-outline-secondary me-3" do
+        ← Back
+      %h1.h3.mb-0
+        Set Budget
+        - if @contact
+          %small.text-muted.fs-6
+            for
+            = @contact.name
+
+    .card.shadow-sm
+      .card-body.p-4
+        = render "form", budget: @budget
