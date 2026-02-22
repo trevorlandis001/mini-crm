@@ -1,0 +1,40 @@
+= form_with model: contact, class: "needs-validation" do |f|
+  - if contact.errors.any?
+    .alert.alert-danger
+      %ul.mb-0
+        - contact.errors.full_messages.each do |msg|
+          %li= msg
+
+  .row.g-3
+    .col-md-6
+      .form-floating
+        = f.text_field :name, class: "form-control #{"is-invalid" if contact.errors[:name].any?}",
+            placeholder: "Name", required: true
+        = f.label :name
+        - if contact.errors[:name].any?
+          .invalid-feedback= contact.errors[:name].first
+
+    .col-md-6
+      .form-floating
+        = f.text_field :company, class: "form-control", placeholder: "Company"
+        = f.label :company
+
+    .col-md-6
+      .form-floating
+        = f.email_field :email, class: "form-control #{"is-invalid" if contact.errors[:email].any?}",
+            placeholder: "Email"
+        = f.label :email
+
+    .col-md-6
+      .form-floating
+        = f.text_field :phone, class: "form-control", placeholder: "Phone"
+        = f.label :phone
+
+    .col-12
+      .form-floating
+        = f.text_area :notes, class: "form-control", placeholder: "Notes", style: "height: 100px"
+        = f.label :notes
+
+  .mt-4
+    = f.submit contact.persisted? ? "Update Contact" : "Create Contact", class: "btn btn-primary me-2"
+    = link_to "Cancel", contact.persisted? ? contact : contacts_path, class: "btn btn-outline-secondary"

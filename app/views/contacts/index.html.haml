@@ -1,0 +1,38 @@
+- content_for :title, "Contacts"
+
+.d-flex.justify-content-between.align-items-center.mb-4
+  %h1.h3.mb-0 Contacts
+  = link_to "New Contact", new_contact_path, class: "btn btn-primary"
+
+- if @contacts.empty?
+  .text-center.py-5.text-muted
+    %p.mb-2 No contacts yet.
+    = link_to "Add your first contact", new_contact_path
+- else
+  .card.shadow-sm
+    .table-responsive
+      %table.table.table-hover.mb-0
+        %thead.table-light
+          %tr
+            %th Name
+            %th Company
+            %th Email
+            %th Phone
+            %th Primary Owner
+            %th.text-end Actions
+        %tbody
+          - @contacts.each do |contact|
+            %tr
+              %td= link_to contact.name, contact_path(contact), class: "fw-semibold text-decoration-none"
+              %td= contact.company.presence || "—"
+              %td= contact.email.presence   || "—"
+              %td= contact.phone.presence   || "—"
+              %td
+                %span.badge.bg-secondary= contact.primary_user.name
+              %td.text-end
+                = link_to "View", contact_path(contact), class: "btn btn-sm btn-outline-secondary me-1"
+                - if policy(contact).edit?
+                  = link_to "Edit", edit_contact_path(contact), class: "btn btn-sm btn-outline-primary me-1"
+                  = button_to "Delete", contact_path(contact), method: :delete,
+                      class: "btn btn-sm btn-outline-danger",
+                      form: { data: { turbo_confirm: "Delete #{contact.name}?" } }

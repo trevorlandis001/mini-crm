@@ -1,0 +1,12 @@
+- content_for :title, "Edit #{@contact.name}"
+
+.row.justify-content-center
+  .col-lg-8
+    .d-flex.align-items-center.mb-4
+      = link_to @contact, class: "btn btn-sm btn-outline-secondary me-3" do
+        ← Back
+      %h1.h3.mb-0= "Edit: #{@contact.name}"
+
+    .card.shadow-sm
+      .card-body.p-4
+        = render "form", contact: @contact

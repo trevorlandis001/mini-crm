@@ -1,0 +1,94 @@
+- content_for :title, @contact.name
+
+.d-flex.align-items-center.mb-4
+  = link_to contacts_path, class: "btn btn-sm btn-outline-secondary me-3" do
+    ← Back
+  %h1.h3.mb-0= @contact.name
+  - if policy(@contact).edit?
+    .ms-auto
+      = link_to "Edit", edit_contact_path(@contact), class: "btn btn-outline-primary me-2"
+      = button_to "Delete", contact_path(@contact), method: :delete,
+          class: "btn btn-outline-danger",
+          form: { data: { turbo_confirm: "Delete #{@contact.name}?" } }
+
+.row.g-4
+
+  .col-md-4
+    .card.shadow-sm.h-100
+      .card-header.fw-semibold Details
+      .card-body
+        %dl.row.mb-0
+          %dt.col-5 Company
+          %dd.col-7= @contact.company.presence || "—"
+          %dt.col-5 Email
+          %dd.col-7= @contact.email.presence   || "—"
+          %dt.col-5 Phone
+          %dd.col-7= @contact.phone.presence   || "—"
+          %dt.col-5 Owner
+          %dd.col-7= @contact.primary_user.name
+          - if @contact.notes.present?
+            %dt.col-5 Notes
+            %dd.col-7= @contact.notes
+
+  .col-md-8
+    .card.shadow-sm.mb-4
+      .card-header.d-flex.justify-content-between.align-items-center
+        %span.fw-semibold Sales
+        = link_to "Record Sale", new_contact_sale_path(@contact), class: "btn btn-sm btn-primary"
+      .card-body.p-0
+        - if @sales.empty?
+          .p-4.text-center.text-muted No sales recorded yet.
+        - else
+          .table-responsive
+            %table.table.table-sm.table-hover.mb-0
+              %thead.table-light
+                %tr
+                  %th Date
+                  %th Description
+                  %th.text-end Amount
+                  %th Sales Rep
+                  %th.text-end Actions
+              %tbody
+                - @sales.each do |sale|
+                  %tr
+                    %td= sale.sold_on.strftime("%b %d, %Y")
+                    %td= sale.description.presence || "—"
+                    %td.text-end= number_to_currency(sale.amount)
+                    %td
+                      %span.badge{ class: sale.user == current_user ? "bg-primary" : "bg-secondary" }
+                        = sale.user.name
+                    %td.text-end
+                      - if policy(sale).edit?
+                        = link_to "Edit", edit_sale_path(sale), class: "btn btn-sm btn-outline-primary me-1"
+                        = button_to "Delete", sale_path(sale), method: :delete,
+                            class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Delete this sale?" } }
+
+    .card.shadow-sm
+      .card-header.d-flex.justify-content-between.align-items-center
+        %span.fw-semibold Budgets
+        = link_to "Set Budget", new_contact_budget_path(@contact), class: "btn btn-sm btn-primary"
+      .card-body.p-0
+        - if @budgets.empty?
+          .p-4.text-center.text-muted No budgets set yet.
+        - else
+          .table-responsive
+            %table.table.table-sm.table-hover.mb-0
+              %thead.table-light
+                %tr
+                  %th Year
+                  %th User
+                  %th.text-end Amount
+                  %th.text-end Actions
+              %tbody
+                - @budgets.each do |budget|
+                  %tr
+                    %td= budget.year
+                    %td= budget.user.name
+                    %td.text-end= number_to_currency(budget.amount)
+                    %td.text-end
+                      - if policy(budget).edit?
+                        = link_to "Edit", edit_budget_path(budget), class: "btn btn-sm btn-outline-primary me-1"
+                        = button_to "Delete", budget_path(budget), method: :delete,
+                            class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Delete this budget?" } }
