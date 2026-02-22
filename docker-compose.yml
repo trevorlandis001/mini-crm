@@ -31,6 +31,7 @@ services:
       DATABASE_URL: postgres://postgres:password@db:5432/mini_crm_development
       RAILS_ENV: development
       BINDING: "0.0.0.0"
+      PORT: "3000"
     depends_on:
       db:
         condition: service_healthy

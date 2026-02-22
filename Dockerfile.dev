@@ -9,6 +9,7 @@ RUN apt-get update -qq && \
       git \
       libpq-dev \
       libvips \
+      libyaml-dev \
       pkg-config \
       python3 \
       postgresql-client && \
