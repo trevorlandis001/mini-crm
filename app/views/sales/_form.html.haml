@@ -1,0 +1,40 @@
+= form_with model: [@contact, sale], class: "needs-validation" do |f|
+  - if sale.errors.any?
+    .alert.alert-danger
+      %ul.mb-0
+        - sale.errors.full_messages.each do |msg|
+          %li= msg
+
+  .row.g-3
+    - unless @contact
+      .col-12
+        .form-floating
+          = f.collection_select :contact_id, Contact.ordered, :id, :name,
+              { prompt: "Select a contact" },
+              { class: "form-select #{"is-invalid" if sale.errors[:contact].any?}" }
+          = f.label :contact_id, "Contact"
+
+    .col-md-6
+      .form-floating
+        = f.number_field :amount, class: "form-control #{"is-invalid" if sale.errors[:amount].any?}",
+            placeholder: "Amount", step: "0.01", min: "0"
+        = f.label :amount, "Amount ($)"
+        - if sale.errors[:amount].any?
+          .invalid-feedback= sale.errors[:amount].first
+
+    .col-md-6
+      .form-floating
+        = f.date_field :sold_on, class: "form-control #{"is-invalid" if sale.errors[:sold_on].any?}",
+            placeholder: "Date"
+        = f.label :sold_on, "Sale Date"
+        - if sale.errors[:sold_on].any?
+          .invalid-feedback= sale.errors[:sold_on].first
+
+    .col-12
+      .form-floating
+        = f.text_field :description, class: "form-control", placeholder: "Description"
+        = f.label :description
+
+  .mt-4
+    = f.submit sale.persisted? ? "Update Sale" : "Record Sale", class: "btn btn-primary me-2"
+    = link_to "Cancel", @contact || contacts_path, class: "btn btn-outline-secondary"

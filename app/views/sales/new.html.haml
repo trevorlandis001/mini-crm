@@ -1,0 +1,17 @@
+- content_for :title, "Record Sale"
+
+.row.justify-content-center
+  .col-lg-7
+    .d-flex.align-items-center.mb-4
+      = link_to (@contact || contacts_path), class: "btn btn-sm btn-outline-secondary me-3" do
+        ← Back
+      %h1.h3.mb-0
+        Record Sale
+        - if @contact
+          %small.text-muted.fs-6
+            for
+            = @contact.name
+
+    .card.shadow-sm
+      .card-body.p-4
+        = render "form", sale: @sale

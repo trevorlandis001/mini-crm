@@ -1,0 +1,12 @@
+- content_for :title, "Edit Sale"
+
+.row.justify-content-center
+  .col-lg-7
+    .d-flex.align-items-center.mb-4
+      = link_to @sale.contact, class: "btn btn-sm btn-outline-secondary me-3" do
+        ← Back
+      %h1.h3.mb-0 Edit Sale
+
+    .card.shadow-sm
+      .card-body.p-4
+        = render "form", sale: @sale
