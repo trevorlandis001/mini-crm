@@ -1,6 +1,6 @@
 # MiniCRM — Rails Coding Exercise
 
-Welcome! This take-home exercise is designed to evaluate your ability to work with Ruby on Rails, model domain logic, write queries, and build a small but clean user experience. You’ll be working in this starter Rails 7 application, which already includes authentication and a modern front-end setup.
+Welcome! This take-home exercise is designed to evaluate your ability to work with Ruby on Rails, model domain logic, write queries, and build a small but clean user experience. You'll be working in this starter Rails 7 application, which already includes authentication and a modern front-end setup.
 
 ---
 
@@ -21,134 +21,110 @@ Welcome! This take-home exercise is designed to evaluate your ability to work wi
 
 ## 🚀 Setup Instructions
 
-### 1. Clone this repository
-
-Click the green **"Use this template"** button on Github and select **"Create a new repository"**.
-
-Then clone the new repository to your local environment:
+### Option A — Docker (recommended)
 
 ```bash
-git clone https://github.com/<your username>/biozyme-mini-crm.git
-cd biozyme-mini-crm
+docker compose up
 ```
 
-### 2. Install dependencies
+The first boot will:
+1. Pull postgres:16 and build the Ruby dev image
+2. Run `db:prepare` (create + migrate + seed) automatically
+3. Start Rails, esbuild, and Sass watchers via foreman
 
-The application was created using Ruby 3.3.9.  If you have a newer version of Ruby already installed and would prefer to just use that, you are welcome to do so.
+Then visit **http://localhost:3000**
+
+### Option B — Local
 
 ```bash
 bundle install
 yarn install
-```
-
-### 3. Set up the database
-
-```bash
-bin/rails db:create
-bin/rails db:migrate
-bin/rails db:seed
-```
-
-This seeds one demo user:
-
-```
-Email: asm1@example.com
-Password: password
-```
-
-### 4. Run the app
-
-```bash
+bin/rails db:create db:migrate db:seed
 bin/dev
 ```
 
-Then visit http://localhost:3000
-
-You should see a Bootstrap-styled home page with a navigation bar and sign-in/sign-out links.
+Requires Ruby 3.3.10 and a running PostgreSQL instance.
 
 ---
 
-## 💼 Your Task
+## 🔑 Demo Credentials
 
-Build a **mini-CRM** where an Account/Sales Manager (ASM) can:
+| Name | Email | Password |
+|------|-------|----------|
+| Alice Morgan | asm1@example.com | password |
+| Bob Chen | asm2@example.com | password |
+| Carol Davis | asm3@example.com | password |
 
-1. **Manage Contacts** — full CRUD interface; contacts are assigned to a primary user
-2. **Record Sales** — each sale belongs to a contact and a user.
-3. **Set Budgets** — a yearly budget per contact per user.
-4. **View a Quarterly Commission Report** — for their own performance.
-
-The **report** should:
-
-- Aggregate sales by quarter and show commissions.
-- Display a table with:
-  `Quarter | Total Sales (Direct) | Total Sales (Indirect) | Commission`.
+Each user has their own contacts, sales, and budgets across 2024 and 2025 — including cross-user sales to demonstrate indirect commission calculations.
 
 ---
 
-## 💰 Commission Rules
+## 💼 Features Built
 
-- **Direct commission:** 5% of total sales created by the current user.
-- **Indirect commission:** 2% of sales made by other users to contacts where the current user is the `primary_user`.
-- Quarters use standard calendar quarters (Q1 = Jan–Mar, etc.).
-- You may hard-code or dynamically calculate the fiscal year as appropriate.
+### Contacts
+- Full CRUD — any authenticated user can create and view contacts
+- Each contact has a `primary_user` (owner)
+- Only the primary user can edit or delete their contacts
 
----
+### Sales
+- Full CRUD — any user can record a sale against any contact
+- Only the sale's creator can edit or delete it
+- Sales drive the commission report
 
-## 🛠 Requirements
+### Budgets
+- Per user per contact per year (unique constraint enforced at DB + model level)
+- Users can only manage their own budgets
 
-### Core
-
-- CRUD for **Contacts**, **Sales**, and **Budgets**.
-- Authorization using **Pundit**.  Users should only be able to view their own reports.
-- Commission report page showing all four quarters.  This page should be scoped to a year and have a filter allowing the user to change years.
-- Use **ViewComponent** for the report table and anywhere else you think it is appropriate.
-- Minimal but clean UI using Bootstrap.
-- Working seeds to demonstrate sample data.  Include multiple users, each with contacts and sales (both direct and indirect) for multiple years.
-
-### Optional Enhancements
-
-You are free to add any enhancements you would like.
-
-### Testing (Optional)
-
-No test framework is configured by default, and you are not required to write tests.
-But if you want to, you can add either **RSpec** or **Minitest**.
+### Commission Report (`/report`)
+- Shows Q1–Q4 breakdown for the current user in a selected year
+- Year filter built from actual sales data (no hardcoded years)
+- **Direct commission:** 5% of sales the user created
+- **Indirect commission:** 2% of sales by other users on the user's own contacts
+- Single SQL pass — no N+1, no Ruby loops (see `app/queries/commission_query.rb`)
 
 ---
 
-## 📦 Deliverables
+## 🏗 Design Decisions
 
-Please submit either:
+### `CommissionQuery` — plain Ruby query object
+Commission logic lives in `app/queries/commission_query.rb`, not in a model or controller. A single SQL query uses `CASE WHEN` aggregates to calculate direct and indirect sales in one pass, returning a `Struct` per quarter. This keeps models thin, controllers thin, and the SQL easy to reason about and test in isolation.
 
-- A link to your public **GitHub repository**, or
-- A link to your private **GitHub repository** (ensure that the Github user **reed** has access to view)
+### Shallow nested routes
+```
+resources :contacts do
+  resources :sales,   shallow: true
+  resources :budgets, shallow: true
+end
+```
+Creation is nested (`POST /contacts/:id/sales`) so context is available. Edit/delete use clean top-level URLs (`/sales/:id`), avoiding deeply nested paths.
 
-This README should be appended to include:
+### Pundit authorization pattern
+`verify_authorized` is set globally in `ApplicationController` as a safety net. Controllers with `index` actions using `policy_scope` opt out explicitly with `skip_after_action :verify_authorized, only: :index`. Authorization for resource actions is centralized in `before_action :authorize_<resource>` rather than inline in each action body — making it harder to accidentally skip and easier to read.
 
-- Any setup/run instructions (if there are any).
-- A short note on your design choices.
-- Any trade-offs or TODOs if you ran out of time.
-
-Provide answers to the questions listed in the QUESTIONS.md file.  You can either commit your answers in that file, or include them in your email providing the repository link.
-
----
-
-## 🧮 Evaluation Criteria
-
-| Area | What We Look For |
-|------|------------------|
-| **Domain Modeling** | Sensible associations, validations, indexes |
-| **Authorization** | Proper access controls per user |
-| **Query Quality** | Correct and efficient quarterly commission logic |
-| **Code Structure** | Clean and consistent design patterns, thin controllers, reusable components, etc. |
-| **UI/UX** | Clear, consistent Bootstrap layout |
-| **Documentation** | Setup clarity, rationale for design decisions |
+### ViewComponents
+`CommissionTableComponent` encapsulates the quarterly report table. `StatCardComponent` provides a reusable summary stat card used across the report header. Both receive plain data objects (no ActiveRecord dependencies), making them easy to render in isolation.
 
 ---
 
-## 🙌 Have Fun
+## ⚖️ Trade-offs & TODOs
 
-Focus on writing code that reflects your normal Rails style and reasoning.
-Show us how you think about modeling, querying, and building small, maintainable features.
+- **No tests** — given the time constraint, tests were not added. The commission logic in `CommissionQuery` is the highest-value target for unit tests; the policy classes would be next.
+- **No pagination** — contacts and sales lists would need pagination at scale.
+- **Budget vs commission** — budgets are tracked but not currently surfaced on the commission report. A "budget vs actuals" comparison column would be a natural next step.
+- **Contact visibility** — all contacts are visible to all users (intentional, to allow cross-user selling). A more granular visibility model could be added via policy scopes.
 
-Good luck, and happy coding!
+---
+
+## 📁 Key Files
+
+```
+app/
+  queries/commission_query.rb       # Core commission calculation logic
+  policies/                         # Pundit policies per resource
+  components/
+    commission_table_component.*    # Quarterly report table
+    stat_card_component.*           # Reusable summary card
+  controllers/
+    reports_controller.rb           # Commission report
+    contacts/sales/budgets_controller.rb
+```
