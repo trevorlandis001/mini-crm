@@ -1,8 +1,13 @@
-%h1 Welcome
-%p
+- content_for :title, "MiniCRM"
+
+.text-center.py-5
+  %h1.display-5.fw-bold MiniCRM
+  %p.lead.text-muted Track contacts, record sales, and view your quarterly commissions.
+
   - if user_signed_in?
-    You are signed in as
-    %strong= current_user.name
+    .d-flex.justify-content-center.gap-3.mt-4
+      = link_to "View Contacts", contacts_path, class: "btn btn-primary btn-lg"
+      = link_to "My Report",     report_path,   class: "btn btn-outline-secondary btn-lg"
   - else
-    You are not signed in.
-    = link_to "Sign in", new_user_session_path, class: "btn btn-primary ms-2"
+    .mt-4
+      = link_to "Sign in to get started", new_user_session_path, class: "btn btn-primary btn-lg"
